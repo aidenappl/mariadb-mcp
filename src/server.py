@@ -257,6 +257,13 @@ class MariaDBServer:
         conn = None
         try:
             async with self.pool.acquire() as conn:
+                # In read-only mode autocommit is off, so every statement opens a
+                # transaction that is otherwise never closed -- the connection would go
+                # back to the pool still holding an open snapshot, and subsequent reads
+                # would keep returning the data as of the first query. Roll back before
+                # and after so each call starts and leaves a clean session.
+                if not self.autocommit:
+                    await conn.rollback()
                 async with conn.cursor(cursor=asyncmy.cursors.DictCursor) as cursor:
                     current_db_query = "SELECT DATABASE()"
                     await cursor.execute(current_db_query)
@@ -275,6 +282,8 @@ class MariaDBServer:
                         await cursor.execute(sql, params)
                     results = await cursor.fetchall()
                     logger.info(f"Query executed successfully, {len(results)} rows returned.")
+                    if not self.autocommit:
+                        await conn.rollback()
                     return results if results else []
         except AsyncMyError as e:
             conn_state = f"Connection: {'acquired' if conn else 'not acquired'}"

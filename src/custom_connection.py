@@ -48,6 +48,15 @@ async def safe_connect(**kwargs) -> SafeConnection:
     """
     conn = SafeConnection(**kwargs)
     await conn.connect()
+
+    # With autocommit off (read-only mode) MariaDB's default REPEATABLE READ pins a
+    # consistent snapshot on the first SELECT and holds it for the life of the
+    # transaction -- which, on a pooled connection that is never committed, is the life
+    # of the process. READ COMMITTED takes a fresh snapshot per statement so long-lived
+    # sessions see writes made by anything else in the meantime.
+    async with conn.cursor() as cursor:
+        await cursor.execute("SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED")
+
     return conn
 
 
