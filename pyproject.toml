@@ -13,4 +13,15 @@ dependencies = [
     "sentence-transformers>=4.1.0",
     "transformers>=5,<6",
     "tokenizers>=0.23.1,<0.24",
+    "torch>=2.6",
 ]
+
+# CPU-only torch on Linux (Docker): the default PyPI wheel pulls ~3 GB of CUDA
+# libraries the server never uses. macOS keeps the normal PyPI wheel.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
