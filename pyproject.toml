@@ -6,10 +6,11 @@ readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
     "asyncmy>=0.2.10",
-    "fastmcp[websockets]==2.14.7",
+    "fastmcp[websockets]==3.4.15",
     "google-genai>=1.15.0",
     "openai>=1.78.1",
     "python-dotenv>=1.1.0",
     "sentence-transformers>=4.1.0",
-    "tokenizers==0.21.2",
+    "transformers>=5,<6",
+    "tokenizers>=0.23.1,<0.24",
 ]

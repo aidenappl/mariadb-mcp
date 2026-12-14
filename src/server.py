@@ -38,6 +38,27 @@ if EMBEDDING_PROVIDER is not None:
 
 from asyncmy.errors import Error as AsyncMyError
 
+
+def auth_from_env():
+    """Build an auth provider from FASTMCP_SERVER_AUTH* environment variables.
+
+    FastMCP 3 no longer reads these itself. Kept so the documented config works:
+    FASTMCP_SERVER_AUTH is the provider class path, and each
+    FASTMCP_SERVER_AUTH_<PROVIDER>_<SETTING> becomes the <setting> keyword
+    argument (e.g. FASTMCP_SERVER_AUTH_GITHUB_CLIENT_ID -> client_id).
+    """
+    class_path = os.getenv("FASTMCP_SERVER_AUTH")
+    if not class_path:
+        return None
+    import importlib
+    module_name, _, class_name = class_path.rpartition(".")
+    provider_cls = getattr(importlib.import_module(module_name), class_name)
+    prefix = "FASTMCP_SERVER_AUTH_" + class_name.removesuffix("Provider").upper() + "_"
+    kwargs = {k[len(prefix):].lower(): v for k, v in os.environ.items() if k.startswith(prefix)}
+    logger.info(f"Configuring MCP auth provider {class_name} from environment")
+    return provider_cls(**kwargs)
+
+
 # --- MariaDB MCP Server Class ---
 class MariaDBServer:
     """
@@ -45,7 +66,7 @@ class MariaDBServer:
     Manages the database connection pool.
     """
     def __init__(self, server_name="MariaDB_Server", autocommit=True):
-        self.mcp = FastMCP(server_name)
+        self.mcp = FastMCP(server_name, auth=auth_from_env())
         self.pool: Optional[asyncmy.Pool] = None
         self.autocommit = autocommit
         self.is_read_only = MCP_READ_ONLY

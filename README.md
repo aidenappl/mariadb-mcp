@@ -155,7 +155,7 @@ All configuration is via environment variables (typically set in a `.env` file):
 | `ALLOWED_ORIGINS`      | Comma-separated list of allowed origins                | No       | Long list of allowed origins corresponding to local use of the server |
 | `ALLOWED_HOSTS`        | Comma-separated list of allowed hosts                  | No       | `localhost,127.0.0.1` |
 
-Note that if using 'http' or 'sse' as the transport, configuring authentication is important for security if you allow connections outside of localhost. Because different organizations use different authentication methods, the server does not provide a default authentication method. You will need to configure your own authentication method. Thankfully FastMCP provides a simple way to do this starting with version 2.12.1. See the [FastMCP documentation](https://gofastmcp.com/servers/auth/authentication#environment-configuration) for more information. We have provided an example configuration below.
+Note that if using 'http' or 'sse' as the transport, configuring authentication is important for security if you allow connections outside of localhost. Because different organizations use different authentication methods, the server does not provide a default authentication method. You will need to configure your own authentication method. FastMCP 3 no longer reads auth settings from the environment itself, so the server does it: `FASTMCP_SERVER_AUTH` names the provider class and each `FASTMCP_SERVER_AUTH_<PROVIDER>_<SETTING>` is passed as the `<setting>` argument (e.g. `..._GITHUB_CLIENT_ID` becomes `client_id`; OAuth providers also need `..._BASE_URL`, the public URL of this server). See the [FastMCP documentation](https://gofastmcp.com/servers/auth/authentication#environment-configuration) for more information. We have provided an example configuration below.
 
 #### Example `.env` file
 
@@ -222,11 +222,13 @@ This configuration uses external web authentication via GitHub or Google. If you
 export FASTMCP_SERVER_AUTH=fastmcp.server.auth.providers.github.GitHubProvider
 export FASTMCP_SERVER_AUTH_GITHUB_CLIENT_ID="Ov23li..."
 export FASTMCP_SERVER_AUTH_GITHUB_CLIENT_SECRET="github_pat_..."
+export FASTMCP_SERVER_AUTH_GITHUB_BASE_URL="https://mcp.example.com"
 
 # Google OAuth
 export FASTMCP_SERVER_AUTH=fastmcp.server.auth.providers.google.GoogleProvider
 export FASTMCP_SERVER_AUTH_GOOGLE_CLIENT_ID="123456.apps.googleusercontent.com"
 export FASTMCP_SERVER_AUTH_GOOGLE_CLIENT_SECRET="GOCSPX-..."
+export FASTMCP_SERVER_AUTH_GOOGLE_BASE_URL="https://mcp.example.com"
 ```
 
 ### Database User Privileges - **IMPORTANT**
