@@ -382,6 +382,8 @@ For production use, you should create a dedicated database user with minimal pri
 
 ### Option 4: Docker container
 
+The image installs the CPU-only PyTorch build on Linux (`[tool.uv.sources]` in `pyproject.toml`), so it carries no CUDA libraries (about 1.7 GB). macOS installs still use the standard PyPI wheel.
+
 ```json
 {
   "servers": {
